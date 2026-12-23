@@ -1,0 +1,803 @@
+MEMORY JUNO
+
+Complete Universal C++ / JUCE Synthesizer Development Specification
+
+1. PROJECT OVERVIEW
+
+Develop a complete, original, professional-grade polyphonic software synthesizer named MEMORY JUNO.
+
+The instrument should combine the sonic philosophy and architecture of two iconic synthesizers:
+
+Moog Memorymoog – powerful analog oscillator architecture, three main oscillators per voice, rich harmonic content, powerful bass, thick unison sounds and expressive analog character.
+Roland Juno-60 – stable DCO character, distinctive filter response, musical simplicity, recognizable chorus character and excellent pads, strings and atmospheric sounds.
+This is NOT intended to be an exact hardware emulation or a copy of either instrument.
+
+The goal is to create an independent synthesizer that combines their most desirable sonic characteristics and introduces original sound-design capabilities.
+
+The synthesizer must be musically playable, expressive, stable, versatile and suitable for professional music production, film scoring, electronic music and experimental sound design.
+
+2. DEVELOPMENT REQUIREMENTS
+
+Develop the complete synthesizer using:
+
+Modern C++.
+JUCE framework.
+CMake build system.
+Modular, independent DSP architecture.
+Cross-platform source code.
+Parameter management independent of the graphical interface.
+Required formats:
+
+VST3
+Audio Unit (AU)
+Standalone
+Required platforms:
+
+macOS – Intel and Apple Silicon, including Universal Binary.
+Windows – x64.
+Linux – x64, where supported by JUCE.
+The project must be designed so that the same core source code can be compiled independently on different operating systems.
+
+Do not introduce operating-system-specific dependencies into the DSP core.
+
+Use modern C++ practices, clean architecture, clear naming conventions and maintainable source code.
+
+3. SYNTHESIS ARCHITECTURE
+
+Polyphony: 8 independent voices.
+
+Each voice must contain:
+
+Three independent main oscillators.
+One independent sub-oscillator.
+One noise generator.
+Independent oscillator modulation.
+Three polyphonic ADSR envelope generators.
+Voice-level amplitude processing.
+Filter processing.
+Implement proper voice allocation, voice stealing, note handling, sustain pedal, pitch bend, modulation wheel and MIDI expression.
+
+Provide Poly, Mono and Unison performance modes.
+
+4. MAIN OSCILLATORS
+
+Each voice contains three main oscillators: OSC 1, OSC 2 and OSC 3.
+
+Each oscillator must offer:
+
+Sawtooth.
+Square.
+Triangle.
+Pulse waveform with adjustable pulse width.
+PWM.
+Independent volume.
+Coarse tuning: ±12 semitones.
+Fine tuning: ±100 cents.
+Independent phase control.
+Independent modulation.
+Independent routing to the mixer and filter.
+OSC 3 should additionally offer a sine waveform.
+
+Implement two oscillator character modes:
+
+VCO MODE
+
+Analog-inspired oscillator behaviour.
+Controlled pitch instability.
+Organic drift.
+Subtle variations between voices.
+Richer and less predictable character.
+DCO MODE
+
+Stable pitch.
+More precise tuning.
+Reduced oscillator drift.
+Cleaner and more controlled character.
+The user must be able to choose the oscillator character without changing the entire synthesizer architecture.
+
+Additional oscillator functions:
+
+OSC 2 to OSC 1 hard sync.
+Ring modulation using OSC 2 and OSC 3.
+Adjustable sync intensity where technically appropriate.
+Proper anti-aliasing and band-limited waveform generation.
+5. SUB OSCILLATOR
+
+The sub-oscillator must be an independent sound source, not simply a fixed copy of the main oscillator.
+
+Available waveforms:
+
+Sine.
+Triangle.
+Square.
+Sawtooth.
+Pitch range:
+
+-1 octave.
+-2 octaves.
+-3 octaves.
+Controls:
+
+Fine tuning.
+Level.
+Phase.
+Stereo position.
+Filter routing.
+Drive.
+Modulation amount.
+Include three operating modes:
+
+CLASSIC – follows the played note.
+INDEPENDENT – allows independent pitch behaviour.
+MODULATED – allows pitch movement through modulation.
+The sub-oscillator should be capable of producing stable, powerful bass sounds while also supporting experimental textures.
+
+6. NOISE GENERATOR
+
+Implement an independent noise generator with:
+
+White noise.
+Pink noise.
+Brown noise.
+Digital noise.
+Controls:
+
+Level.
+Colour.
+Stereo width.
+Filter routing.
+Resonance interaction.
+Modulation amount.
+Modulation rate.
+Noise should normally follow the amplitude envelope.
+
+Its level must also be assignable to the modulation system for more complex dynamic behaviour.
+
+7. FIVE-SOURCE MIXER
+
+Create an independent mixer for:
+
+OSC 1.
+OSC 2.
+OSC 3.
+SUB.
+NOISE.
+Each source must have its own level control.
+
+Provide independent source routing and a clear signal-flow architecture.
+
+Allow the user to combine all five sources without unnecessary restrictions.
+
+8. GLIDE MOTION – SIGNATURE FEATURE
+
+This is one of the most important and original elements of MEMORY JUNO.
+
+Implement an independent GLIDE MOTION module for each of the three main oscillators.
+
+The three oscillators must be able to move independently, at different speeds, in different directions and with different pitch ranges.
+
+Each oscillator must have:
+
+Enable/Disable.
+Direction: Up / Down.
+Glide Rate.
+Glide Steps.
+Glide Range.
+Curve.
+Trigger.
+Retrigger.
+Smooth / Stepped mode.
+One Shot / Loop.
+Start Position.
+GLIDE RATE
+
+Synchronize to the host tempo.
+
+Provide musical durations ranging from:
+
+1/16.
+1/8.
+1/4.
+1/2.
+1 bar.
+2 bars.
+Support dotted and triplet timing where appropriate.
+
+Also provide Free Rate mode.
+
+A full bar must be available, as well as a short movement lasting only one quarter note.
+
+Eight quarter notes in 4/4 must correspond to two bars, not eight bars.
+
+GLIDE STEPS
+
+Provide 1–12 steps.
+
+Clearly distinguish between:
+
+Smooth mode – continuous pitch movement.
+Stepped mode – discrete pitch levels.
+In stepped mode, the selected number of levels must define the movement between the starting and ending pitch.
+
+GLIDE RANGE
+
+Provide a range of 0–12 semitones, with additional fine adjustment in cents.
+
+CURVES
+
+Linear.
+Exponential.
+Logarithmic.
+TRIGGER MODES
+
+Note Trigger – movement starts when a MIDI note is played.
+Bar Trigger – movement synchronizes to the host transport.
+Free Trigger – movement runs independently.
+Include One Shot and Loop behaviour.
+
+The user must be able to create situations such as:
+
+OSC 1 remains stable.
+OSC 2 slowly rises over one bar.
+OSC 3 descends through 8 discrete pitch levels over two bars.
+All three oscillators repeat different movements simultaneously.
+The system must operate independently for each voice where appropriate and must not interfere with normal MIDI pitch tracking.
+
+Keep conventional portamento between played notes as a separate function from GLIDE MOTION.
+
+9. OSCILLATOR MODULATION
+
+Each main oscillator must have its own independent modulation section.
+
+Parameters:
+
+Modulation ON/OFF.
+Amount.
+Rate.
+Waveform.
+Phase.
+Tempo Sync.
+Destination.
+Available modulation shapes:
+
+Sine.
+Triangle.
+Square.
+Random.
+Available destinations:
+
+Pitch.
+Pulse Width.
+Level.
+Modulation must support both subtle analog instability and more pronounced experimental movement.
+
+Keep oscillator modulation separate from GLIDE MOTION.
+
+The two systems must be able to operate simultaneously.
+
+10. FILTER ARCHITECTURE
+
+Create a powerful master filter inspired by the musical characteristics of Moog and Roland Juno synthesizers.
+
+Provide three modes:
+
+MOOG MODE
+
+Ladder-inspired low-pass filter.
+24 dB/octave.
+Characterful resonance.
+Musical saturation behaviour.
+JUNO MODE
+
+Juno-inspired resonant 24 dB/octave low-pass filter.
+Dedicated high-pass filter.
+Clean, controlled and musical response.
+HYBRID MODE
+
+Combination of both filter characters.
+Serial and parallel routing.
+Adjustable balance between the two filter paths.
+Essential controls:
+
+Cutoff.
+Resonance.
+High-Pass Filter.
+Filter Envelope Amount.
+Keyboard Tracking.
+Filter Drive.
+Filter Modulation Amount.
+Filter Modulation Rate.
+Cutoff and Resonance must always be immediately accessible on the main interface.
+
+Implement stable, high-quality DSP with appropriate nonlinear behaviour and oversampling where necessary.
+
+Do not claim exact hardware circuit emulation unless it is actually implemented and validated.
+
+11. THREE INDEPENDENT POLYPHONIC ADSR ENVELOPES
+
+ADSR is a fundamental part of the MEMORY JUNO sound architecture.
+
+Implement three independent ADSR generators per voice.
+
+Each envelope must have:
+
+Attack.
+Decay.
+Sustain.
+Release.
+AMP ADSR
+
+Controls the amplitude of each voice.
+
+FILTER ADSR
+
+Controls the master filter cutoff.
+
+Provide positive and negative envelope amount.
+
+MODULATION ADSR
+
+A flexible modulation source assignable to:
+
+OSC 1 pitch.
+OSC 2 pitch.
+OSC 3 pitch.
+Pulse Width.
+Filter Cutoff.
+Filter Resonance.
+Sub Level.
+Noise Level.
+Phaser parameters.
+Chorus parameters.
+Other available modulation destinations.
+The three envelopes must operate independently and polyphonically.
+
+Additional envelope features:
+
+Velocity sensitivity.
+Adjustable envelope amount.
+Retrigger modes.
+Legato behaviour.
+Keyboard tracking where appropriate.
+Do not create unnecessary additional ADSR generators for every oscillator.
+
+The modulation envelope should provide flexibility through a proper modulation routing system.
+
+12. MODULATION MATRIX
+
+Implement a clear and efficient modulation matrix.
+
+Available modulation sources should include:
+
+LFO 1.
+LFO 2, if needed for the architecture.
+Modulation ADSR.
+Velocity.
+Aftertouch.
+Modulation Wheel.
+MIDI Expression.
+Keyboard Tracking.
+Random per voice.
+Glide Motion outputs.
+Allow modulation routing to relevant destinations.
+
+Every modulation route must have an adjustable amount.
+
+Prioritize musical usefulness and clarity over excessive routing complexity.
+
+13. LFO SYSTEM
+
+Provide at least two independent LFOs.
+
+Waveforms:
+
+Sine.
+Triangle.
+Square.
+Saw.
+Random.
+Controls:
+
+Rate.
+Amount.
+Phase.
+Fade In.
+Tempo Sync.
+Retrigger.
+Free Rate.
+LFOs must be assignable through the modulation matrix.
+
+14. EFFECTS SECTION
+
+Create four master effects:
+
+A. JUNO-INSPIRED CHORUS
+
+Modes:
+
+Mode I.
+Mode II.
+I + II.
+Controls:
+
+Rate.
+Depth.
+Stereo Width.
+Mix.
+The chorus must be capable of producing wide, lush, recognizable ensemble-like sounds.
+
+B. PHASER
+
+Controls:
+
+Rate.
+Depth.
+Feedback.
+Stages: 4 / 6 / 8 / 12.
+Stereo Width.
+Mix.
+Tempo Sync.
+The phaser should support both classic modulation and more experimental sound-design applications.
+
+C. DELAY
+
+Controls:
+
+Time.
+Feedback.
+Stereo / Ping-Pong.
+Filter.
+Sync / Free.
+Mix.
+D. REVERB
+
+Modes:
+
+Room.
+Hall.
+Ambient.
+Controls:
+
+Size.
+Decay.
+Damping.
+Mix.
+Provide independent effect sends from the five-source mixer where technically appropriate.
+
+Use shared effect processors rather than duplicating full effect engines for every oscillator.
+
+Keep the signal flow efficient and easy to understand.
+
+15. ARPEGGIATOR
+
+A fully functional arpeggiator is essential.
+
+Modes:
+
+Up.
+Down.
+Up & Down.
+Down & Up.
+Random.
+As Played.
+Controls:
+
+Rate.
+Octave Range: 1–4.
+Gate.
+Swing.
+Hold / Latch.
+Retrigger.
+Accent.
+Step Length.
+Tempo Sync.
+Support host tempo synchronization and proper MIDI note handling.
+
+The arpeggiator must be musically responsive and reliable in a DAW environment.
+
+16. 16-STEP SEQUENCER
+
+Implement a separate independent 16-step sequencer.
+
+Do not merge the sequencer with the arpeggiator.
+
+The sequencer should support:
+
+16 steps.
+Step activation.
+Pitch per step.
+Gate length.
+Velocity.
+Accent.
+Rest.
+Slide / Tie where appropriate.
+Direction modes.
+Tempo Sync.
+Swing.
+Reset.
+Start / Stop.
+The sequencer must work with the synthesizer’s polyphonic architecture.
+
+Provide a clear interface for programming sequences.
+
+17. PERFORMANCE AND MIDI
+
+Support:
+
+MIDI keyboard input.
+Pitch Bend.
+Modulation Wheel.
+Sustain Pedal.
+Velocity.
+Channel Aftertouch.
+MIDI CC mapping.
+MPE support where practical.
+Mono / Poly / Unison modes.
+Adjustable Unison Voice Count.
+Glide / Portamento.
+Voice allocation and stealing.
+Ensure correct MIDI behaviour in Logic Pro and other supported DAWs.
+
+18. PRESET SYSTEM
+
+Create a professional preset management system.
+
+Include:
+
+Factory presets.
+User presets.
+Save.
+Save As.
+Rename.
+Delete.
+Preset categories.
+Search.
+Previous / Next.
+Preset import/export.
+Factory preset categories should include:
+
+Classic Analog.
+Memorymoog Inspired.
+Juno Inspired.
+Bass.
+Leads.
+Pads.
+Strings.
+Brass.
+Keys.
+Experimental.
+Sound Design.
+Create a substantial collection of original factory presets if feasible.
+
+Do not use copyrighted commercial preset banks without authorization.
+
+All parameters must be saved and restored correctly.
+
+19. GRAPHICAL USER INTERFACE
+
+Create a professional, original GUI.
+
+Design direction:
+
+Retro-industrial.
+Anthracite.
+Matte metal.
+Subtle brushed-metal details.
+Clear typography.
+Physical hardware-inspired controls.
+High-quality knobs and switches.
+Restrained use of indicator lights.
+Avoid a generic modern flat software interface.
+
+The interface should communicate the character of an instrument that combines classic analog hardware with experimental possibilities.
+
+Organize the GUI into clear sections:
+
+Oscillators.
+Sub and Noise Mixer.
+Filter.
+Envelopes.
+Glide Motion.
+Modulation.
+Effects.
+Arpeggiator.
+Sequencer.
+Preset Browser.
+The three oscillator sections and their individual GLIDE MOTION controls must be especially clear.
+
+The most important performance controls should be accessible without navigating through multiple pages.
+
+Use additional panels or tabs for advanced functions to avoid overcrowding.
+
+Implement GUI scaling and resizing.
+
+The GUI must remain responsive and must not perform DSP processing.
+
+20. DSP QUALITY AND PERFORMANCE
+
+This is a professional audio instrument.
+
+Pay particular attention to:
+
+Anti-aliasing.
+Oversampling where necessary.
+Stable filter behaviour.
+Smooth parameter transitions.
+Avoiding clicks and pops.
+Accurate envelope timing.
+Correct MIDI event handling.
+Efficient polyphonic processing.
+Low CPU consumption.
+Proper voice stealing.
+Stereo signal integrity.
+Sample-rate independence.
+Buffer-size independence.
+Thread safety.
+Never allocate memory, perform file operations, or use blocking locks in the audio processing thread.
+
+All DSP modules must be designed for real-time audio processing.
+
+21. SOFTWARE ARCHITECTURE
+
+Use a modular architecture with independent components.
+
+Suggested modules:
+
+SynthEngine.
+VoiceManager.
+SynthVoice.
+Oscillator.
+SubOscillator.
+NoiseGenerator.
+Mixer.
+GlideMotion.
+OscillatorModulation.
+FilterEngine.
+EnvelopeGenerator.
+ModulationMatrix.
+LFO.
+Chorus.
+Phaser.
+Delay.
+Reverb.
+Arpeggiator.
+StepSequencer.
+PresetManager.
+ParameterManager.
+MidiProcessor.
+PluginProcessor.
+PluginEditor.
+Keep DSP independent from GUI implementation.
+
+Use JUCE AudioProcessorValueTreeState or an equally robust parameter/state system.
+
+Ensure all parameters have stable IDs.
+
+Implement reliable state serialization and restoration.
+
+Use a clean separation between the DSP engine, MIDI handling, parameter system and interface.
+
+22. TESTING AND VALIDATION
+
+Create a proper testing strategy.
+
+Test:
+
+Oscillator output and pitch accuracy.
+Polyphony and voice allocation.
+VCO/DCO character.
+Sub-oscillator tracking.
+Noise generation.
+Filter stability.
+ADSR timing.
+Glide Motion timing and pitch accuracy.
+Independent oscillator movement.
+Modulation routing.
+Chorus and phaser stability.
+Delay and reverb behaviour.
+Arpeggiator timing.
+Sequencer timing.
+Preset save/load.
+MIDI performance.
+Host synchronization.
+Audio thread safety.
+CPU usage.
+Test at common sample rates:
+
+44.1 kHz.
+48 kHz.
+88.2 kHz.
+96 kHz.
+192 kHz.
+Test multiple buffer sizes.
+
+23. DEVELOPMENT WORKFLOW
+
+Do not attempt to write the entire project as one unstructured block of code.
+
+Work in clearly defined development phases.
+
+PHASE 1 – Architecture
+
+Establish complete source structure.
+Define DSP interfaces.
+Define parameter IDs.
+Define signal flow.
+Define voice architecture.
+Define modulation architecture.
+PHASE 2 – Core Synthesizer
+
+Implement polyphony.
+Implement oscillators.
+Implement sub and noise.
+Implement mixer.
+Implement filters.
+Implement ADSR envelopes.
+PHASE 3 – Signature Features
+
+Implement GLIDE MOTION.
+Implement independent oscillator modulation.
+Implement modulation matrix.
+Implement LFO system.
+PHASE 4 – Performance
+
+Implement arpeggiator.
+Implement 16-step sequencer.
+Implement MIDI performance features.
+PHASE 5 – Effects
+
+Implement chorus.
+Implement phaser.
+Implement delay.
+Implement reverb.
+PHASE 6 – Interface
+
+Implement the complete GUI.
+Connect all parameters.
+Implement preset browser.
+Implement scaling.
+PHASE 7 – Testing and Builds
+
+Validate DSP.
+Validate MIDI.
+Validate host synchronization.
+Validate state management.
+Build VST3, AU and Standalone.
+Prepare Windows and Linux builds.
+After each phase, ensure the code compiles and the implemented features work before proceeding.
+
+24. IMPORTANT DEVELOPMENT RULES
+
+Do not create a superficial prototype that only looks like a synthesizer.
+Every visible control must perform its advertised function.
+Do not leave empty modules, placeholder DSP or non-functional controls.
+Do not use mock DSP where a functional implementation is required.
+Do not sacrifice sound quality for unnecessary complexity.
+Keep the architecture modular and extensible.
+Avoid unnecessary features that do not significantly improve the instrument.
+Prioritize musical expressiveness, sound quality and stability.
+Do not compromise the independent operation of the three oscillators.
+GLIDE MOTION, the three ADSR envelopes, the arpeggiator and the filter architecture are essential features, not optional future additions.
+Ensure that the complete project can be built without proprietary third-party dependencies.
+Document any unavoidable limitations honestly.
+25. FINAL OBJECTIVE
+
+Deliver a complete, independent, professional-quality software synthesizer called MEMORY JUNO.
+
+It should have the powerful, thick and harmonically rich sound associated with classic three-oscillator analog synthesizers, the stable and musical character associated with DCO instruments, and a distinctive experimental identity created through independent oscillator motion, modulation and sequencing.
+
+The instrument must be equally useful for:
+
+Classic analog basses.
+Powerful leads.
+Wide pads.
+Strings and brass-like synthesizer sounds.
+Unison sounds.
+Moving harmonic textures.
+Experimental sequences.
+Cinematic sound design.
+Complex evolving synthesizer performances.
+The final result must be a real, playable, fully functional synthesizer with professional DSP, a complete GUI, reliable presets and portable source code.
+
+Before implementation, review this specification, identify any technical conflicts or missing decisions, and propose a concise implementation plan. Do not silently remove or simplify any essential feature. If a technical compromise is necessary, explain it and propose the closest musically equivalent solution.
+
