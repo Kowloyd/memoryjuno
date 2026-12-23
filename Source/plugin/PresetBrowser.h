@@ -29,13 +29,13 @@ public:
         {
             chooser = std::make_unique<juce::FileChooser> ("Export preset", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (juce::File::createLegalFileName (proc.presets.name()) + ".mjpreset"), "*.mjpreset");
             chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
-                                  [safe = SafePointer<PresetBrowser> (this)] (const juce::FileChooser& c) { if (safe && c.getResult() != juce::File()) safe->say (safe->proc.presets.exportTo (c.getResult().withFileExtension ("mjpreset")) ? "Exported" : "Could not write the file"); });
+                                  [safe = self()] (const juce::FileChooser& c) { if (safe && c.getResult() != juce::File()) safe->say (safe->proc.presets.exportTo (c.getResult().withFileExtension ("mjpreset")) ? "Exported" : "Could not write the file"); });
         };
         import.onClick = [this]
         {
             chooser = std::make_unique<juce::FileChooser> ("Import preset", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory), "*.mjpreset");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-                                  [safe = SafePointer<PresetBrowser> (this)] (const juce::FileChooser& c) { if (safe && c.getResult() != juce::File()) safe->report (safe->proc.presets.importFrom (c.getResult()), "Imported"); });
+                                  [safe = self()] (const juce::FileChooser& c) { if (safe && c.getResult() != juce::File()) safe->report (safe->proc.presets.importFrom (c.getResult()), "Imported"); });
         };
     }
     void open() { proc.presets.rescan(); say ({}); sync(); filter(); catList.selectRow (catRow, true, true); setVisible (true); toFront (true); }
@@ -56,6 +56,7 @@ public:
         import.setBounds (x, getHeight() - 46, 116, 32); exportB.setBounds (x + 124, getHeight() - 46, 116, 32);
     }
 private:
+    juce::Component::SafePointer<PresetBrowser> self() { return juce::Component::SafePointer<PresetBrowser> (this); }   // MSVC rejects `this` in a nested init-capture
     struct Model : juce::ListBoxModel
     {
         Model (PresetBrowser& b, bool c) : owner (b), isCat (c) {}
